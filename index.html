@@ -143,7 +143,8 @@ const mix = (d, a, b, w, e) => d + (a - d) * w + (b - d) * e;
 let seed = 20261115;
 const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 const $ = id => document.getElementById(id);
-const TOUCH = matchMedia("(hover: none) and (pointer: coarse)").matches || location.hash === "#touch";
+// Manche Android-Handys (z. B. Samsung) melden "hover: hover" – deshalb nicht nur auf hover: none verlassen
+const TOUCH = matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) || location.hash === "#touch";
 if (TOUCH) document.body.classList.add("touch");
 
 /* ---------- Strecke ---------- */
