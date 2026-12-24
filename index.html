@@ -704,6 +704,12 @@ function resizeB() {
   B.renderer.setSize(w, h, false); B.cam.aspect = w / h; B.cam.updateProjectionMatrix();
 }
 addEventListener("resize", resizeB);
+// Handy: läuft es zäh, erst weniger Bildpunkte, dann ohne Schatten
+if (TOUCH) { let l = 0, n = 0, s = 0, pr = Math.min(devicePixelRatio || 1, 1.5); requestAnimationFrame(function mess(t) {
+  const d = (t - l) / 1000; l = t; requestAnimationFrame(mess); if (document.hidden || d > 1.5 || !B.renderer) { n = s = 0; return; }
+  n++; s += d; if (s < 3) return; const fps = n / s; n = s = 0; if (fps >= 26) return;
+  if (pr > 1) { pr = Math.max(1, pr - .3); B.renderer.setPixelRatio(pr); resize(); }
+  else if (fps < 20 && B.renderer.shadowMap.enabled) { B.renderer.shadowMap.enabled = false; B.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = false; if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.needsUpdate = true; }); }); }
 for (const ev of ["orientationchange", "fullscreenchange", "webkitfullscreenchange"]) addEventListener(ev, () => { resizeB(); setTimeout(resizeB, 350); });
 document.addEventListener("fullscreenchange", () => setTimeout(resizeB, 100));
 
