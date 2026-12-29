@@ -1,11 +1,11 @@
 {
  "name": "Motorrad-Prügelrennen",
  "short_name": "Prügelrennen",
- "description": "3D-Motorradrennen mit Schlagen und Treten im Stil der 90er",
+ "description": "3D-Motorradrennen mit Schlagen und Treten",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
- "orientation": "landscape",
+ "orientation": "any",
  "background_color": "#14161a",
  "theme_color": "#14161a",
  "icons": [

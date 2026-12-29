@@ -70,11 +70,8 @@
   #touch, #sys { display: none; }
   body.touch { overflow: hidden; position: fixed; inset: 0; padding: 0; overscroll-behavior: none; }
   body.touch header, body.touch .keys { display: none; }
-  body.touch #stage { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto; border: 0; border-radius: 0;
+  body.touch #stage { position: fixed; left: 0; top: 0; width: 100%; height: var(--sh, 100dvh); max-width: none; aspect-ratio: auto; border: 0; border-radius: 0;
     touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-  @media (orientation: portrait) {   /* hochkant gehalten: Bild um 90° drehen, damit immer quer gespielt wird */
-    body.touch #stage { width: 100vh; width: 100dvh; height: 100vw; transform-origin: top left; transform: translateX(100vw) rotate(90deg); }
-  }
   body.touch .box { padding: calc(var(--u) * 1.2) calc(var(--u) * 2.4); }
   body.touch #spd, body.touch #rank { font-size: calc(var(--u) * 6); top: calc(var(--u) * 2.5); }
   body.touch #spd { left: calc(var(--u) * 3 + env(safe-area-inset-left)); } body.touch #rank { right: calc(var(--u) * 3 + env(safe-area-inset-right)); }
@@ -88,22 +85,34 @@
   body.touch #end { cursor: pointer; }
   body.touch #touch, body.touch #sys { display: block; }
   #touch { position: absolute; inset: 0; pointer-events: none; }
-  #pad { position: absolute; left: calc(var(--u) * 3 + env(safe-area-inset-left)); bottom: calc(var(--u) * 4 + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, calc(var(--u) * 18)); grid-template-rows: repeat(2, calc(var(--u) * 18)); pointer-events: auto; touch-action: none; }
-  #pad > div { padding: calc(var(--u) * 1); }
-  #pad b { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: calc(var(--u) * 2.2); font-size: calc(var(--u) * 7); font-weight: 400;
-    background: rgba(20, 22, 26, .34); border: 2px solid rgba(255, 255, 255, .5); color: rgba(255, 255, 255, .82); }
-  #pad .ghost b { background: none; border-color: transparent; color: transparent; }
-  #pad .on b { background: rgba(255, 255, 255, .42); }
-  #pad .ghost.on b { background: rgba(255, 255, 255, .16); }
-  #acts { position: absolute; right: calc(var(--u) * 3 + env(safe-area-inset-right)); bottom: calc(var(--u) * 4 + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(2, calc(var(--u) * 19)); gap: calc(var(--u) * 2.5); pointer-events: auto; touch-action: none; }
-  #acts button { width: calc(var(--u) * 19); height: calc(var(--u) * 19); border-radius: 50%; padding: 0; font: inherit; font-size: calc(var(--u) * 7.5); line-height: 1; color: rgba(255, 255, 255, .9);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, .5); touch-action: none; }
-  #acts button small { font-size: calc(var(--u) * 2.9); font-weight: 700; letter-spacing: .04em; margin-top: calc(var(--u) * 0.4); }
-  #acts .p { background: rgba(244, 197, 66, .32); } #acts .k { background: rgba(226, 83, 63, .32); }
-  #acts button.on { background: rgba(255, 255, 255, .5); }
+  /* links lenken (Daumen irgendwo aufsetzen und ziehen), rechts zuschlagen */
+  #lenk { position: absolute; left: 0; bottom: 0; width: 60%; height: 52%; pointer-events: auto; touch-action: none; }
+  #bahn { position: absolute; left: calc(var(--u) * 5 + env(safe-area-inset-left)); bottom: calc(var(--u) * 13 + env(safe-area-inset-bottom)); width: calc(var(--u) * 44); height: calc(var(--u) * 20); border-radius: calc(var(--u) * 10); background: rgba(12, 14, 18, .42); border: 2px solid rgba(255, 255, 255, .45); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--u) * 3.4); font-size: calc(var(--u) * 5); color: rgba(255, 255, 255, .8); }
+  #bahn i { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 16); height: calc(var(--u) * 16); margin: calc(var(--u) * -8); border-radius: 50%; background: rgba(255, 255, 255, .82); box-shadow: 0 2px 10px #0008; }
+  #bahn.an { background: rgba(12, 14, 18, .6); border-color: #ffcf3a; } #bahn.br i { background: #ff5a3c; }
+  #bahn small { position: absolute; left: 0; right: 0; top: calc(100% + var(--u) * 1); text-align: center; font-size: calc(var(--u) * 4); font-weight: 700; text-shadow: 0 1px 4px #000; }
+  #acts { position: absolute; right: calc(var(--u) * 5 + env(safe-area-inset-right)); bottom: calc(var(--u) * 7 + env(safe-area-inset-bottom)); display: grid; gap: calc(var(--u) * 4); pointer-events: auto; touch-action: none; }
+  #acts button { width: calc(var(--u) * 26); height: calc(var(--u) * 26); border-radius: 50%; padding: 0; font: inherit; font-size: calc(var(--u) * 9.5); line-height: 1; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, .55); touch-action: none; }
+  #acts button small { font-size: calc(var(--u) * 4.2); font-weight: 800; margin-top: calc(var(--u) * .8); text-shadow: 0 1px 4px #000; }
+  #acts .p { background: rgba(190, 140, 20, .5); } #acts .k { background: rgba(190, 50, 30, .5); }
+  #acts.nah button { border: 3px solid #ffe14a; box-shadow: 0 0 calc(var(--u) * 5) #ffe14aaa; } #acts button.on { background: rgba(255, 255, 255, .55); }
+  @media (orientation: landscape) { #lenk { width: 50%; height: 75%; } #bahn { bottom: calc(var(--u) * 11 + env(safe-area-inset-bottom)); } #acts { grid-auto-flow: column; } #acts button { width: calc(var(--u) * 24); height: calc(var(--u) * 24); } }
   #sys { position: absolute; left: 50%; top: calc(var(--u) * 2.5); transform: translateX(-50%); white-space: nowrap; }
   #sys button { width: calc(var(--u) * 9); height: calc(var(--u) * 9); margin: 0 calc(var(--u) * 0.6); border-radius: calc(var(--u) * 1.8); font-size: calc(var(--u) * 4.6); padding: 0; line-height: 1;
     background: rgba(20, 22, 26, .34); border: 2px solid rgba(255, 255, 255, .45); color: rgba(255, 255, 255, .85); touch-action: none; }
+  @media (orientation: portrait) {
+    body.touch { --o: calc(env(safe-area-inset-top) + var(--u, 4px) * 5); }
+    body.touch #spd, body.touch #rank { top: var(--o); font-size: calc(var(--u) * 7); } body.touch #sys { top: var(--o); }
+    body.touch #sys button { width: calc(var(--u) * 11.5); height: calc(var(--u) * 11.5); font-size: calc(var(--u) * 5.4); }
+    body.touch .hp { top: calc(var(--o) + var(--u) * 14.5); width: 44%; font-size: calc(var(--u) * 4.2); } body.touch #hpP { left: calc(var(--u) * 3); } body.touch #hpO { right: calc(var(--u) * 3); }
+    body.touch #lap { top: calc(var(--o) + var(--u) * 29); font-size: calc(var(--u) * 4.2); } body.touch #msg { top: 27%; font-size: calc(var(--u) * 12); }
+    .schirm { padding-top: calc(var(--u) * 7 + env(safe-area-inset-top)); } .reihe { flex-wrap: wrap; justify-content: center; } #pau .gross { order: -1; width: 100%; }
+    #menu { flex-direction: column; gap: calc(var(--u) * 3); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; background: linear-gradient(rgba(10,12,18,.92), rgba(10,12,18,.72)); }
+    #menu .li, #menu .re { flex: none; } #menu h1 { font-size: calc(var(--u) * 10.2); white-space: nowrap; } #liste { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, calc(var(--u) * 21)); }
+    #liste b { font-size: calc(var(--u) * 5.2); } #liste span { font-size: calc(var(--u) * 3.8); }
+    #menu .re { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2); } #geld, #menu .re > .matt { grid-column: 1 / -1; } #menu .re > .matt { order: 5; justify-self: center; } .teil { flex-direction: column; align-items: stretch; gap: calc(var(--u) * 1); } .teil b { font-size: calc(var(--u) * 5); } .teil span { font-size: calc(var(--u) * 3.8); } .teil i { font-size: calc(var(--u) * 4.6); }
+    #menu .gross { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 calc(var(--u) * 5) #0a0c12; } #tast { font-size: calc(var(--u) * 3.8); }
+  }
   kbd { display: inline-block; min-width: 22px; text-align: center; padding: 1px 6px; border: 1px solid #555a64; border-bottom-width: 2px; border-radius: 3px; background: #23262d; color: #e8e6df; font: inherit; font-size: 12px; }
 </style>
 </head>
@@ -120,15 +129,10 @@
     <div id="msg"></div>
   </div>
   <div id="touch">
-    <div id="pad" aria-label="Steuerkreuz">
-      <div class="ghost" data-k="ArrowUp ArrowLeft"><b></b></div><div data-k="ArrowUp"><b>▲</b></div><div class="ghost" data-k="ArrowUp ArrowRight"><b></b></div>
-      <div data-k="ArrowLeft"><b>◀</b></div><div data-k="ArrowDown"><b>▼</b></div><div data-k="ArrowRight"><b>▶</b></div>
-    </div>
+    <div id="lenk" aria-label="Lenken: Daumen aufsetzen und nach links oder rechts ziehen, nach unten zum Bremsen"><div id="bahn"><span>◀</span><span>▶</span><i></i><small>Runterziehen bremst</small></div></div>
     <div id="acts">
-      <button type="button" class="k" data-a="kick" data-s="-1" aria-label="Tritt links">🦶<small>◀ TRITT</small></button>
-      <button type="button" class="k" data-a="kick" data-s="1" aria-label="Tritt rechts">🦶<small>TRITT ▶</small></button>
-      <button type="button" class="p" data-a="punch" data-s="-1" aria-label="Schlag links">👊<small>◀ SCHLAG</small></button>
-      <button type="button" class="p" data-a="punch" data-s="1" aria-label="Schlag rechts">👊<small>SCHLAG ▶</small></button>
+      <button type="button" class="p" data-a="punch" aria-label="Schlagen">👊<small>Schlag</small></button>
+      <button type="button" class="k" data-a="kick" aria-label="Treten">🦶<small>Tritt</small></button>
     </div>
   </div>
   <div id="sys">
@@ -326,7 +330,10 @@ function audioEngine() {
 }
 
 /* ---------- Eingabe ---------- */
-const keys = {};
+const keys = {}, LENK = { x: 0, br: false, weg() {} };      // LENK: Daumen am Handy, stufenlos
+/** Rivale in Griffweite; am Handy wählt das Spiel die Seite selbst */
+function nachbar() { let b = null, bd = 1e9; for (const c of opps) { if (c.wipe > 0) continue; const dz = Math.abs(relTo(c.z, P.z)), dx = Math.abs(c.x - P.x); if (dz < 420 && dx < .95 && dz + dx * 300 < bd) { bd = dz + dx * 300; b = c; } } return b; }
+const seite = () => { const c = nachbar(); return c ? (c.x >= P.x ? 1 : -1) : LENK.x < -.1 ? -1 : 1; };
 addEventListener("keydown", e => {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
@@ -345,38 +352,34 @@ addEventListener("keyup", e => { keys[e.code] = false; });
 function toggleMute() { ST.ton = !AU.on; sichern(); if (!AU.ctx) audioInit(); else { AU.on = !AU.on; AU.master.gain.value = AU.on ? 0.55 : 0; $("bMute").style.opacity = AU.on ? 1 : 0.45; } }
 function goFull() {
   const el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen; if (!fn) return;
-  try { const p = fn.call(el); if (p && p.then) p.then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
+  try { const p = fn.call(el); if (p && p.then) p.catch(() => {}); } catch (e) {}
 }
 function toggleFull() {
   if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} } else goFull();
 }
 /* ---------- Touch-Steuerung ---------- */
 (function touchSetup() {
-  const pad = $("pad"), pts = new Map(), ARROWS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
-  function evalPad() {
-    const set = {}, hit = new Set();
-    for (const pt of pts.values()) {
-      const el = document.elementFromPoint(pt.x, pt.y), c = el && el.closest ? el.closest("[data-k]") : null;
-      if (c && pad.contains(c)) { hit.add(c); for (const k of c.dataset.k.split(" ")) set[k] = 1; }
-    }
-    for (const k of ARROWS) keys[k] = !!set[k];
-    for (const c of pad.children) c.classList.toggle("on", hit.has(c) || (!c.classList.contains("ghost") && !!set[c.dataset.k]));
-  }
-  pad.addEventListener("pointerdown", e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); evalPad(); });
-  pad.addEventListener("pointermove", e => { if (pts.has(e.pointerId)) { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); evalPad(); } });
-  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) pad.addEventListener(ev, e => { pts.delete(e.pointerId); evalPad(); });
+  const zone = $("lenk"), bahn = $("bahn"), knopf = bahn.querySelector("i"); let id = null, x0 = 0, y0 = 0;
+  const weg = () => { id = null; LENK.x = 0; LENK.br = false; bahn.classList.remove("an", "br"); knopf.style.transform = ""; };
+  const zieh = e => { const u = Math.min($("stage").clientWidth, $("stage").clientHeight) / 100, w = u * 13; let dx = e.clientX - x0; if (dx > w) { x0 = e.clientX - w; dx = w; } else if (dx < -w) { x0 = e.clientX + w; dx = -w; }      // der Nullpunkt wandert mit: Richtungswechsel greifen sofort
+    const v = dx / w; LENK.x = Math.abs(v) < .06 ? 0 : Math.sign(v) * Math.pow(Math.abs(v), 1.15); LENK.br = e.clientY - y0 > u * 11; bahn.classList.toggle("br", LENK.br); knopf.style.transform = "translate(" + dx + "px," + Math.max(0, Math.min(u * 6, e.clientY - y0)) + "px)"; };
+  zone.addEventListener("pointerdown", e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) {} x0 = e.clientX; y0 = e.clientY; bahn.classList.add("an"); zieh(e); });
+  zone.addEventListener("pointermove", e => { if (e.pointerId === id) zieh(e); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) zone.addEventListener(ev, e => { if (e.pointerId === id) weg(); });
+  zone.addEventListener("touchstart", e => e.preventDefault(), { passive: false }); LENK.weg = weg;      // sonst blättert das iPhone vom Rand aus zurück
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("bFull").style.display = "none";
   for (const b of document.querySelectorAll("#acts button")) {
-    b.addEventListener("pointerdown", e => { e.preventDefault(); b.classList.add("on"); if (G.state === "race" && !G.paused) startAttack(P, b.dataset.a, +b.dataset.s); });
+    b.addEventListener("pointerdown", e => { e.preventDefault(); b.classList.add("on"); if (G.state === "race" && !G.paused) startAttack(P, b.dataset.a, seite()); });
     for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => b.classList.remove("on"));
   }
   $("bFull").addEventListener("click", toggleFull); $("bMute").addEventListener("click", toggleMute);
   $("bRe").addEventListener("click", () => pause(true));
   $("stage").addEventListener("contextmenu", e => e.preventDefault());
   if (TOUCH) {
-    document.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+    document.addEventListener("touchmove", e => { if (!e.target.closest || !e.target.closest("#menu")) e.preventDefault(); }, { passive: false });
   }
 })();
-addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+addEventListener("blur", () => { for (const k in keys) keys[k] = false; LENK.weg(); });
 
 /* ---------- Kampf ---------- */
 function startAttack(r, type, side) {
@@ -459,14 +462,14 @@ function update(dt) {
   const racing = G.state === "race";
   // Spieler
   const sp = P.speed / MAXS, seg = segAt(P.z), ctl = racing && P.wipe <= 0;
-  const steerIn = ctl ? (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) : 0;
+  const steerIn = ctl ? clamp((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) + LENK.x, -1, 1) : 0;
   G.steer = lerp(G.steer, steerIn, Math.min(1, dt * 9));
   const dxs = dt * 2.1 * sp;
-  P.x += G.steer * dxs; P.x -= dxs * sp * seg.curve * 0.3 / ((TH.griff || 1) * (1 + ST.r * 0.13));
+  P.x += G.steer * dxs; P.x -= dxs * sp * seg.curve * (TOUCH ? 0.2 : 0.3) / ((TH.griff || 1) * (1 + ST.r * 0.13));
   P.lean = G.steer * 0.42 + seg.curve * sp * 0.035;
   if (P.wipe <= 0) {
-    if (ctl && keys.ArrowUp) P.speed += MAXS / (4.7 - ST.m * 0.28) * dt;
-    else if (ctl && keys.ArrowDown) P.speed -= MAXS * dt;
+    if (ctl && (keys.ArrowUp || (TOUCH && !LENK.br))) P.speed += MAXS / (4.7 - ST.m * 0.28) * dt;
+    else if (ctl && (keys.ArrowDown || LENK.br)) P.speed -= MAXS * dt;
     else P.speed -= MAXS / (racing ? 6 : 2.5) * dt;
     if (Math.abs(P.x) > 1.14 && P.speed > MAXS / 4) P.speed -= MAXS / 1.8 * dt;
     if (P.speed > P.top) P.speed = Math.max(P.top, P.speed - MAXS / 3 * dt); P.speed = Math.max(0, P.speed);
@@ -526,8 +529,9 @@ let kaputt = false;
 B.lade = p => { const q = Math.round(p * 100), f = p >= 1; for (const [id, t] of [["los", "Rennen starten"], ["vorB", "Start"]]) { const k = $(id); k.textContent = f ? t : "Lädt … " + q + " %"; k.disabled = !f; k.style.setProperty("--l", q + "%"); } document.body.classList.toggle("laedt", !f); };
 B.fehler = e => { kaputt = true; B.lade(1); menue(); };
 function resizeB() {
+  { const hoch = innerHeight > innerWidth, fehl = screen.height - innerHeight; document.documentElement.style.setProperty("--sh", (navigator.standalone === true && hoch && fehl > 0 && fehl < 120 ? screen.height : innerHeight) + "px"); }      // als App meldet das iPhone hochkant eine zu kleine Höhe
   const st = $("stage"), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
-  st.style.setProperty("--u", (h / 100) + "px");
+  document.documentElement.style.setProperty("--u", (Math.min(w, h) / 100) + "px");
   if (B.ok) B.groesse(w, h);
 }
 addEventListener("resize", resizeB);
@@ -544,11 +548,11 @@ function menue() {
   RENNEN.forEach((q, i) => { const b = document.createElement("button"), zu = i > ST.frei; b.type = "button"; b.className = (zu ? "zu " : "") + (i === wahl ? "wahl" : ""); b.style.background = "linear-gradient(#0a0c1200 35%, #0a0c12c8 80%), url(bild/k" + i + ".webp?v=1) center/cover, " + q.bild; b.disabled = zu; b.innerHTML = "<i></i><b></b><span></span>"; b.querySelector("i").textContent = ST.best[i] ? "Platz " + ST.best[i] : ""; b.querySelector("b").textContent = q.n; b.querySelector("span").textContent = zu ? "Platz 4 im Rennen davor" : q.s; b.onclick = () => { wahl = i; menue(); }; L.append(b); });
   $("geld").querySelector("b").textContent = ST.geld.toLocaleString("de-DE") + " €"; const T = $("teile"); T.textContent = "";
   for (const [k, n, t] of TEILE) { const b = document.createElement("button"), voll = ST[k] >= 4, p = PREIS(ST[k]); b.type = "button"; b.className = "teil" + (voll || ST.geld < p ? " arm" : ""); b.innerHTML = "<div><b></b><span></span><span class=stufen>" + [0, 1, 2, 3].map(i => "<u" + (i < ST[k] ? " class=an" : "") + "></u>").join("") + "</span></div><i></i>"; b.querySelector("b").textContent = n; b.querySelector("span").textContent = t; b.querySelector("i").textContent = voll ? "voll" : p.toLocaleString("de-DE") + " €"; b.onclick = () => { if (voll || ST.geld < p) return; audioInit(); ST.geld -= p; ST[k]++; sichern(); sfx("go"); menue(); }; T.append(b); }
-  $("tast").textContent = kaputt ? "Die 3D-Ansicht braucht WebGL und konnte hier nicht gestartet werden." : TOUCH ? "Daumen in die Ecke neben ▲: Gas geben und lenken zugleich. Schläge kosten Energie, Tritte schieben in den Verkehr." : "Pfeile: fahren · A/D: schlagen · Q/E: treten · P: Pause · M: Ton · F: Vollbild"; zeig("menu");
+  $("tast").textContent = kaputt ? "Die 3D-Ansicht braucht WebGL und konnte hier nicht gestartet werden." : TOUCH ? "Links mit dem Daumen lenken, Gas läuft von selbst. Schläge kosten Energie, Tritte schieben in den Verkehr." : "Pfeile: fahren · A/D: schlagen · Q/E: treten · P: Pause · M: Ton · F: Vollbild"; zeig("menu");
 }
-function vorspiel() { G.state = "vor"; const q = RENNEN[RN]; $("vorN").textContent = "Rennen " + (RN + 1) + " von " + RENNEN.length; $("vorT").textContent = q.n; $("vorS").textContent = q.s + ". Zwei Runden, sieben Rivalen. Ab Platz 4 geht es weiter."; zeig("vor"); }
-function losfahren() { audioInit(); if (AU.ctx && AU.ctx.state === "suspended") AU.ctx.resume(); if (TOUCH) goFull(); reset(); for (const k in keys) keys[k] = false; zeig(""); }
-function pause(an) { if (G.state !== "race" && G.state !== "count") return; G.paused = an; for (const k in keys) keys[k] = false; zeig(an ? "pau" : ""); }
+function vorspiel() { G.state = "vor"; const q = RENNEN[RN]; $("vorN").textContent = "Rennen " + (RN + 1) + " von " + RENNEN.length; $("vorT").textContent = q.n; $("vorS").textContent = q.s + ". Zwei Runden, sieben Rivalen. Ab Platz 4 geht es weiter." + (TOUCH ? " Gas läuft von selbst: links lenken, rechts zuschlagen." : ""); zeig("vor"); }
+function losfahren() { audioInit(); if (AU.ctx && AU.ctx.state === "suspended") AU.ctx.resume(); if (TOUCH) goFull(); reset(); for (const k in keys) keys[k] = false; LENK.weg(); zeig(""); }
+function pause(an) { if (G.state !== "race" && G.state !== "count") return; G.paused = an; for (const k in keys) keys[k] = false; LENK.weg(); zeig(an ? "pau" : ""); }
 function zielAn() {
   const p = G.place, g = Math.round(BONUS[p - 1] * (1 + RN * 0.22) / 10) * 10, ko = G.ko * 50, weiter = p <= 4, neu = weiter && RN === ST.frei && RN < RENNEN.length - 1, champ = RN === RENNEN.length - 1 && p === 1 && !ST.sieg;
   ST.geld += g + ko; if (!ST.best[RN] || p < ST.best[RN]) ST.best[RN] = p; for (let i = 0; i < RN; i++) ST.best[i] = ST.best[i] || null; if (neu) { ST.frei++; wahl = RN + 1; } if (champ) ST.sieg = true; sichern(); sfx(weiter ? "go" : "miss");
@@ -573,12 +577,13 @@ function frame(now) {
   for (const o of opps) { const d = Math.abs(relTo(o.z, P.z)); if (d < nd && Math.abs(o.x - P.x) < 1.2) { nd = d; near = o; } }
   const ho = $("hpO"); ho.style.opacity = near ? 1 : 0;
   if (near) { ho.querySelector("span").textContent = near.look.name; ho.querySelector("i").style.width = clamp(near.hp, 0, 100) + "%"; }
+  if (TOUCH) $("acts").classList.toggle("nah", G.state === "race" && !!nachbar());
   const msg = $("msg"); if (G.msgT > 0) { msg.textContent = G.msg; msg.style.opacity = 1; } else msg.style.opacity = 0;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>
-<script type="module" src="bild/welt.js?v=1"></script>
+<script type="module" src="bild/welt.js?v=2"></script>
 <script defer src="/heim.js"></script>
 </body>
 </html>
