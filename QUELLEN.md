@@ -8,6 +8,9 @@
 - Himmel, Bäume, Büsche, Gräser, Felsen, Böden, Teer: Poly Haven (polyhaven.com) und ambientCG (ambientcg.com); Pflanzen als gerechnete Ansichten mit Relief
 - Fahrer: MakeHuman / HumanForge
 
+**Eigene Arbeit**
+- Musik (`ton/`), Motor- und Schlaggeräusche: für dieses Spiel im Code erzeugt
+
 **Werkzeuge**
 - three.js, MIT-Lizenz (lib/three-LICENSE.txt)
 - Schrift: Saira Condensed, SIL Open Font License
