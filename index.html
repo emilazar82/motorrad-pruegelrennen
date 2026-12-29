@@ -463,9 +463,9 @@ function update(dt) {
   // Spieler
   const sp = P.speed / MAXS, seg = segAt(P.z), ctl = racing && P.wipe <= 0;
   const steerIn = ctl ? clamp((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0) + LENK.x, -1, 1) : 0;
-  G.steer = lerp(G.steer, steerIn, Math.min(1, dt * 9));
-  const dxs = dt * 2.1 * sp;
-  P.x += G.steer * dxs; P.x -= dxs * sp * seg.curve * (TOUCH ? 0.2 : 0.3) / ((TH.griff || 1) * (1 + ST.r * 0.13));
+  G.steer = lerp(G.steer, steerIn, Math.min(1, dt * (TOUCH ? 13 : 9)));
+  const dxs = dt * (TOUCH ? 2.35 : 2.1) * sp;
+  P.x += G.steer * dxs; P.x -= dxs * sp * seg.curve * (TOUCH ? 0.13 : 0.3) / ((TH.griff || 1) * (1 + ST.r * 0.13));
   P.lean = G.steer * 0.42 + seg.curve * sp * 0.035;
   if (P.wipe <= 0) {
     if (ctl && (keys.ArrowUp || (TOUCH && !LENK.br))) P.speed += MAXS / (4.7 - ST.m * 0.28) * dt;
@@ -481,14 +481,14 @@ function update(dt) {
     const rel = relTo(o.z, P.z);
     if (o.wipe <= 0) {
       let top = o.top;
-      if (rel < -3500) top *= 1.12; else if (rel > 6000) top *= 0.82;
+      if (rel < -3500) top *= 1.12; else if (rel > (RN < 4 ? 3500 : 5500)) top *= 0.70 + RN * 0.013;
       if (Math.abs(o.x) > 1.14) top *= 0.5;
       o.speed += clamp(top - o.speed, -MAXS / 2 * dt, MAXS / 5 * dt);
       let target = o.lane;
       for (const c of cars) {
         const d = relTo(c.z, o.z), look = c.speed < 0 ? 4200 : 1800;
         if (d > -200 && d < look && Math.abs(c.x - o.x) < 0.5) target = c.x > 0 ? -0.25 : 0.3;
-        if (Math.abs(d) < 430 && Math.abs(c.x - o.x) < 0.33) { wipeout(o, o.x < c.x ? -1 : 1, 2.4); if (Math.abs(rel) < 2500) say("ABGERÄUMT!", 1.1); }
+        if (Math.abs(d) < 430 && Math.abs(c.x - o.x) < 0.33) { if (RN && Math.abs(c.x - o.x) > 0.31 - RN * 0.016) { o.x = c.x + (o.x < c.x ? -0.34 : 0.34); o.speed *= 0.97; continue; } wipeout(o, o.x < c.x ? -1 : 1, 2.4); if (Math.abs(rel) < 2500) say("ABGERÄUMT!", 1.1); }
       }
       const before = o.x;
       if (o.stag <= 0) o.x += clamp(target - o.x, -1, 1) * dt * 1.6;
@@ -505,9 +505,15 @@ function update(dt) {
   }
   // Spieler gegen Verkehr
   if (P.wipe <= 0) for (const c of cars) {
-    if (Math.abs(relTo(c.z, P.z)) < 440 && Math.abs(c.x - P.x) < 0.35) {
+    const qx = Math.abs(c.x - P.x);
+    if (Math.abs(relTo(c.z, P.z)) < 440 && qx < 0.35) {
+      const ab = P.x < c.x ? -1 : 1;
+      if (qx > 0.19) {      // nur gestreift: abgedrängt, Funken, etwas Tempo weg, aber kein Sturz
+        P.x = c.x + ab * 0.36; if (P.vx * ab < 0.5) { P.vx = ab * 0.5; P.speed *= 0.86; G.shake = Math.max(G.shake, .5); sfx("kick"); say("GESTREIFT!", .5); spark(P.z, P.x - ab * .1, 170, 8, 1); }
+        continue;
+      }
       P.speed = c.speed > 0 ? Math.min(P.speed, c.speed * 0.6) : P.speed * 0.25;
-      P.vx += P.x < c.x ? -1.2 : 1.2; wipeout(P, P.x < c.x ? -1 : 1, 1.9); say("CRASH!", 1); spark(P.z, P.x, 150, 10, 1); break;
+      P.vx += ab * 1.2; wipeout(P, ab, 1.9); say("CRASH!", 1); spark(P.z, P.x, 150, 10, 1); break;
     }
   }
   // Funken
