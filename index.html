@@ -276,7 +276,7 @@ function newRider(look, z, x) {
 function reset() {
   G = { state: "count", ko: 0, paused: false, count: 3.4, t: 0, msg: "", msgT: 0, shake: 0, stop: 0, steer: 0, place: 0 };
   P = newRider(PLAYER_LOOK, 0, 0.45); P.max = P.hp = 100 + ST.k * 22; P.top = MAXS * (0.97 + ST.m * 0.036);
-  opps = RIDERS.map((look, i) => { const o = newRider(look, 450 + i * 420, i % 2 ? -0.45 : 0.45); o.top = MAXS * (0.775 + RN * 0.021 + i * 0.026); return o; });
+  opps = RIDERS.map((look, i) => { const o = newRider(look, 1000 + i * 460, i % 2 ? -0.45 : 0.45); o.top = MAXS * (0.775 + RN * 0.021 + i * 0.026); return o; });
   cars = [];
   for (let i = 0; i < 14 + RN; i++) {
     const on = i % 3 === 0;
@@ -459,6 +459,30 @@ function riderCommon(r, dt) {
   if (Math.abs(lp) > 1.8 && r.x * ls > 1.1) { if (r.x * ls < 1.45) { r.x = 1.1 * ls; r.vx *= -.3; if (r.speed > 3000 && r.wipe <= 0) { r.speed *= 1 - .5 * dt; if (rnd() < .5) spark(r.z, r.x * 1.06, 160, 1, 1); } } }
   r.z = mod(r.z + r.speed * dt, TRACK); r.dist += r.speed * dt;
 }
+const WAGEN = 1040, RAD_L = 640, RAD_B = 0.28;      // halbe Autolänge samt Vorderrad; Länge und Breite, die ein Motorrad mit Fahrer braucht
+/** Motorräder sind feste Körper: seitlich wird gedrängelt, von hinten wird aufgefahren */
+function stossen(dt, racing) {
+  const A = [P, ...opps];
+  for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
+    const a = A[i], b = A[j], dz = relTo(b.z, a.z), dx = b.x - a.x, L = Math.abs(dz), Q = Math.abs(dx); if (L >= RAD_L || Q >= RAD_B) continue;
+    const s = Q > 0.01 ? Math.sign(dx) : (a.x > 0 ? 1 : -1), ich = a === P, laut = racing && (ich || Math.abs(relTo(a.z, P.z)) < 2500);
+    if (a.wipe > 0 || b.wipe > 0) {      // Gestürzte liegen im Weg: man wird vorbeigedrängt und verliert etwas Tempo
+      if (a.wipe > 0 && b.wipe > 0) continue; const f = a.wipe > 0 ? b : a, r = a.wipe > 0 ? s : -s; f.x += r * Math.min(RAD_B - Q, 2.6 * dt); f.speed *= 1 - 0.9 * dt; if (f === P && !f.holp) { f.holp = 0.5; G.shake = Math.max(G.shake, 0.45); sfx("kick"); } continue;
+    }
+    const v = dz > 0 ? b : a, h = dz > 0 ? a : b, zu = h.speed - v.speed, hs = h === a ? -s : s;      // v vorn, h hinten
+    if (L > RAD_L * 0.62 && Q < RAD_B * 0.8 && zu > -200) {
+      const k = Math.min(RAD_L - L, 2600 * dt + Math.max(0, zu) * dt); h.z = mod(h.z - k, TRACK); h.dist -= k;
+      if (zu > 0) { h.speed = v.speed * 0.97; v.speed += zu * 0.3; h.vx += hs * 0.7; v.vx -= hs * 0.25;
+        if (zu > 900 && !h.holp) { h.holp = 0.4; if (laut) { sfx("kick"); spark(h.z + RAD_L / 2, (a.x + b.x) / 2, 130, 5, 1); } if (ich) { G.shake = Math.max(G.shake, 0.5); if (h === P) say("AUFGEFAHREN!", 0.6); } } }
+    } else {
+      const k = Math.min(RAD_B - Q, 2.8 * dt) / 2, w = a.vx - b.vx; a.x -= s * k; b.x += s * k;
+      if (w * s > 0) { const m = (a.vx + b.vx) / 2; a.vx = m - s * 0.12; b.vx = m + s * 0.12; }
+      if (ich && G.steer * s > 0.5) b.vx += s * 1.5 * dt;      // wer dagegenlenkt, schiebt den anderen weg
+      if (!a.rempl && laut) { a.rempl = 0.45; sfx("miss"); if (ich) { G.shake = Math.max(G.shake, 0.22); spark((a.z + dz / 2), (a.x + b.x) / 2, 220, 3, 1); } }
+    }
+  }
+  for (const f of A) { f.holp = Math.max(0, (f.holp || 0) - dt); f.rempl = Math.max(0, (f.rempl || 0) - dt); }
+}
 function update(dt) {
   G.t += dt; G.msgT = Math.max(0, G.msgT - dt); G.shake = Math.max(0, G.shake - dt * 2.2);
   if (G.state === "count") {
@@ -485,21 +509,24 @@ function update(dt) {
     if (P.speed > P.top) P.speed = Math.max(P.top, P.speed - MAXS / 3 * dt); P.speed = Math.max(0, P.speed);
   }
   riderCommon(P, dt);
-  for (const c of cars) c.z = mod(c.z + c.speed * dt, TRACK);
+  for (const c of cars) { let v = c.speed; for (const q of cars) if (q !== c && q.speed * c.speed > 0) { const d = relTo(q.z, c.z) * Math.sign(c.speed); if (d > 0 && d < 2600) v = Math.sign(c.speed) * Math.min(Math.abs(v), Math.abs(q.speed)); } c.z = mod(c.z + v * dt, TRACK); }      // Autos fahren einander nicht durch
   // Gegner
   for (const o of opps) {
     const rel = relTo(o.z, P.z);
     if (o.wipe <= 0) {
       let top = o.top;
-      if (rel < -3500) top *= 1.12; else if (rel > (RN < 4 ? 3500 : 5500)) top *= 0.70 + RN * 0.013;
+      if (rel < -3500) top *= 1.12; else if (rel > (RN < 4 ? 3500 : 5500)) top *= 0.75 + RN * 0.012;
       if (Math.abs(o.x) > 1.14) top *= 0.5;
       o.speed += clamp(top - o.speed, -MAXS / 2 * dt, MAXS / 5 * dt);
       let target = o.lane;
       for (const c of cars) {
-        const d = relTo(c.z, o.z), look = c.speed < 0 ? 4200 : 1800;
+        const d = relTo(c.z, o.z), look = c.speed < 0 ? 5200 : 2900;
         if (d > -200 && d < look && Math.abs(c.x - o.x) < 0.5) target = c.x > 0 ? -0.25 : 0.3;
-        if (Math.abs(d) < 430 && Math.abs(c.x - o.x) < 0.33) { if (RN && Math.abs(c.x - o.x) > 0.31 - RN * 0.016) { o.x = c.x + (o.x < c.x ? -0.34 : 0.34); o.speed *= 0.97; continue; } wipeout(o, o.x < c.x ? -1 : 1, 2.4); if (Math.abs(rel) < 2500) say("ABGERÄUMT!", 1.1); }
+        if (Math.abs(d) < WAGEN && Math.abs(c.x - o.x) < 0.33) { if (RN && Math.abs(c.x - o.x) > 0.31 - RN * 0.016) { o.x = c.x + (o.x < c.x ? -0.34 : 0.34); o.speed *= 0.97; continue; } wipeout(o, o.x < c.x ? -1 : 1, 2.4); if (Math.abs(rel) < 2500) say("ABGERÄUMT!", 1.1); }
       }
+      // langsamere Fahrer voraus werden umfahren, nicht durchfahren
+      { let v = null, vd = 2300; for (const q of [P, ...opps]) { if (q === o) continue; const d = relTo(q.z, o.z); if (d > 200 && d < vd && Math.abs(q.x - target) < 0.40 && q.speed < o.speed + 250) { vd = d; v = q; } }
+        if (v) { const li = v.x - 0.46, re = v.x + 0.46, gl = li > -0.95, gr = re < 0.95; target = gl && (!gr || Math.abs(li - o.x) < Math.abs(re - o.x)) ? li : re; } }
       const before = o.x;
       if (o.stag <= 0) o.x += clamp(target - o.x, -1, 1) * dt * 1.6;
       o.lean = clamp((o.x - before) / Math.max(dt, 0.001) * 0.5, -0.4, 0.4) + segAt(o.z).curve * (o.speed / MAXS) * 0.04;
@@ -509,17 +536,17 @@ function update(dt) {
         o.aggro += dt;
         if (o.aggro > o.next && !o.atk) { o.aggro = 0; o.next = 0.6 + rnd() * 1.1; startAttack(o, rnd() < 0.62 ? "punch" : "kick", Math.sign(dx)); }
       } else o.aggro = Math.max(0, o.aggro - dt * 0.5);
-      if (rel > 0 && rel < 170 && Math.abs(dx) < 0.15 && P.speed > o.speed) P.speed = o.speed * 0.95;
     }
     riderCommon(o, dt);
   }
+  stossen(dt, racing);
   // Spieler gegen Verkehr
   if (P.wipe <= 0) for (const c of cars) {
     const qx = Math.abs(c.x - P.x);
-    if (Math.abs(relTo(c.z, P.z)) < 440 && qx < 0.35) {
+    if (Math.abs(relTo(c.z, P.z)) < WAGEN && qx < 0.35) {
       const ab = P.x < c.x ? -1 : 1;
       if (qx > 0.19) {      // nur gestreift: abgedrängt, Funken, etwas Tempo weg, aber kein Sturz
-        P.x = c.x + ab * 0.36; if (P.vx * ab < 0.5) { P.vx = ab * 0.5; P.speed *= 0.86; G.shake = Math.max(G.shake, .5); sfx("kick"); say("GESTREIFT!", .5); spark(P.z, P.x - ab * .1, 170, 8, 1); }
+        P.x += ab * Math.min(0.36 - qx, 3.2 * dt); if (P.vx * ab < 0.5) { P.vx = ab * 0.5; P.speed *= 0.86; G.shake = Math.max(G.shake, .5); sfx("kick"); say("GESTREIFT!", .5); spark(P.z, P.x - ab * .1, 170, 8, 1); }
         continue;
       }
       P.speed = c.speed > 0 ? Math.min(P.speed, c.speed * 0.6) : P.speed * 0.25;
